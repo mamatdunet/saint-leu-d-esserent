@@ -31,8 +31,10 @@ Les textes de la visite (`visite.js`) mêlent deux choses : ce qu'on **voit** su
 
 - La **date de création de la base de loisirs** et l'origine exacte de ses plans d'eau. La visite s'en tient à ce que montrent les images : gravières en exploitation en 1968, plans d'eau en 1981.
 - L'histoire de **l'usine de béton** (Stradal) avant sa fermeture vers 2009-2010.
-- Les **dates des lotissements**, du collège, des stades : la visite les encadre seulement par les trois dates des mosaïques.
+- Les **dates des lotissements**, du collège, des stades : la visite les encadre seulement par les dates des mosaïques.
 - L'**Oise gelée** en février 1956 : la vague de froid est attestée pour toute la France, mais aucune source consultée ne parle de l'Oise à Saint-Leu. La visite décrit ce que montre l'image.
+- Le **jour du survol de 1993** : l'IGN indique le 31 décembre 1993, sans doute une date par défaut. L'Oise est en crue sur les clichés. La crue de décembre 1993 est attestée par un repère du 29 décembre 1993 à l'écluse de Saint-Leu ([base nationale des repères de crues](https://www.reperesdecrues.developpement-durable.gouv.fr/)) et par le [document d'information sur les risques de Creil](https://www.creil.fr/files/2021/Prevention_risques/DICRIM.pdf) (2,69 m à l'échelle en décembre 1993, catastrophe naturelle du 19 décembre 1993 au 2 janvier 1994). La visite dit seulement que le survol « tombe en pleine crue ».
+- Ce que la visite dit de **1993** (usine encore active, lotissement neuf à Boissy, plus de cheminées ni de charbon à la centrale) est lu sur les images, sans autre source.
 - Les dossiers de l'**Inventaire du patrimoine des Hauts-de-France** (centrale, cités EDF, sucrerie) n'ont pas pu être lus : le site refuse les lectures automatisées.
 
 ## À faire relire par quelqu'un du pays

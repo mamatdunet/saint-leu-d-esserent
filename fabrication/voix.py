@@ -19,16 +19,43 @@ API = "https://api.elevenlabs.io/v1"
 MODELE = "eleven_multilingual_v2"
 REGLAGES = {"stability": 0.55, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": True}
 REPERES = os.path.join(RACINE, "audio", "reperes.js")
-# ce qui s'écrit d'une façon et se dit d'une autre
-DIT = [("XIIe siècle", "douzième siècle"), ("V1", "V un"),
-       ("1 800", "mille huit cents"), ("4 600", "quatre mille six cents"), ("1 794", "mille sept cent quatre-vingt-quatorze"),
-       ("3 048", "trois mille quarante-huit"), ("500 mégawatts", "cinq cents mégawatts")]
+# Ce qui s'écrit d'une façon et se dit d'une autre : la voix lit mal les chiffres, on lui donne tout en lettres.
+DIT = [("XIIe siècle", "douzième siècle"), ("V1", "V un"), ("IGN", "I G N"), ("EDF", "E D F"), ("SNCF", "S N C F")]
+UNITES = "zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize".split()
+DIZAINES = {20: "vingt", 30: "trente", 40: "quarante", 50: "cinquante", 60: "soixante"}
+
+
+def lettres(n):
+    """Un entier de 0 à 999 999 en toutes lettres."""
+    if n < 17:
+        return UNITES[n]
+    if n < 20:
+        return "dix-" + UNITES[n - 10]
+    if n < 70:
+        d, u = n // 10 * 10, n % 10
+        return DIZAINES[d] + ("" if u == 0 else " et un" if u == 1 else "-" + UNITES[u])
+    if n < 80:
+        return "soixante" + (" et onze" if n == 71 else "-" + lettres(n - 60))
+    if n < 100:
+        return "quatre-vingts" if n == 80 else "quatre-vingt-" + lettres(n - 80)
+    if n < 1000:
+        c, r = divmod(n, 100)
+        tete = "cent" if c == 1 else UNITES[c] + " cent"
+        return tete + ("s" if r == 0 and c > 1 else "") + ("" if r == 0 else " " + lettres(r))
+    m, r = divmod(n, 1000)
+    tete = "mille" if m == 1 else lettres(m).replace("cents", "cent").replace("vingts", "vingt") + " mille"
+    return tete + ("" if r == 0 else " " + lettres(r))
 
 
 def dire(p):
+    """La phrase telle qu'elle doit être prononcée."""
+    p = p.replace("\u202f", " ").replace("\u00a0", " ")
     for a, b in DIT:
         p = p.replace(a, b)
-    return re.sub(r"\s+", " ", p.replace(" ", " ").replace(" ", " "))
+    p = re.sub(r"\b1er\b", "premier", p)
+    p = re.sub(r"\b(\d{1,3}) (\d{3})\b", r"\1\2", p)          # 1 794 -> 1794
+    p = re.sub(r"\d+", lambda m: lettres(int(m.group())), p)
+    return re.sub(r"\s+", " ", p)
 
 
 def etapes():

@@ -16,7 +16,7 @@ import base64, json, os, re, sys, urllib.request
 
 RACINE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 API = "https://api.elevenlabs.io/v1"
-MODELE = "eleven_multilingual_v2"
+MODELE = "eleven_v4"   # le modèle Multilingual v2 disait mal les dates
 REGLAGES = {"stability": 0.55, "similarity_boost": 0.75, "style": 0.15, "use_speaker_boost": True}
 REPERES = os.path.join(RACINE, "audio", "reperes.js")
 # Ce qui s'écrit d'une façon et se dit d'une autre : la voix lit mal les chiffres, on lui donne tout en lettres.
@@ -90,7 +90,7 @@ def main():
         if choix and i not in choix:
             continue
         texte = " ".join(phrases)
-        corps = {"text": texte, "model_id": MODELE, "voice_settings": REGLAGES}
+        corps = {"text": texte, "model_id": MODELE, "language_code": "fr"}
         if i > 1:
             corps["previous_text"] = " ".join(tous[i - 2])
         if i < len(tous):

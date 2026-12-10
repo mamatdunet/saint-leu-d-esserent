@@ -161,7 +161,7 @@ body.visite #cartouche{display:none}
   <div id="lecteur"><button id="pause" type="button" title="Mettre en pause" aria-label="Mettre en pause">❚❚</button><input id="curseur" type="range" min="0" max="1000" value="0" aria-label="Position dans l'étape"><span id="temps">0:00</span></div>
   <div class="actions">
     <button id="bascule" type="button"></button>
-    <button id="son" type="button" aria-pressed="false" title="Activer ou couper la voix" hidden>Voix</button>
+    <button id="son" type="button" aria-pressed="true" title="Activer ou couper la voix" hidden>Voix</button>
     <button id="auto" type="button" aria-pressed="false" title="Enchaîner les étapes toutes seules">Lecture</button>
     <button id="prec" type="button" title="Étape précédente" aria-label="Étape précédente">←</button>
     <button id="suiv" type="button" title="Étape suivante">Suite →</button>
@@ -254,7 +254,7 @@ body.visite #cartouche{display:none}
 
   // ---- Visite guidée ----
   // Chaque étape : t (titre), x,y,z (cadrage), a (image d'avant), b (image d'après), txt (paragraphes), zone ([x,y,rayon,nom]), lien
-  var V=window.VISITE||[],REP=window.REPERES||[],num=-1,montre='a',zones=L.layerGroup().addTo(map),minuterie=null,audio=null,voix=false,auto=false;
+  var V=window.VISITE||[],REP=window.REPERES||[],num=-1,montre='a',zones=L.layerGroup().addTo(map),audio=null,voix=(window.REPERES||[]).length>0,auto=false;
   el('nb-etapes').textContent=V.length;
   V.forEach(function(e,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=e.t;b.addEventListener('click',function(){aller(i);});li.appendChild(b);el('liste').appendChild(li);});
   function cadrer(e,anim){
@@ -334,7 +334,7 @@ body.visite #cartouche{display:none}
   el('curseur').addEventListener('input',function(){H.glisse=true;H.t=this.value/1000*H.d;el('temps').textContent=mmss(H.t)+' / '+mmss(H.d);});
   el('curseur').addEventListener('change',function(){H.glisse=false;placer(this.value/1000*H.d);});
   el('auto').addEventListener('click',function(){auto=!auto;this.setAttribute('aria-pressed',String(auto));if(auto&&H.fini){if(num<V.length-1)aller(num+1);else aller(num);}});
-  if(REP.length){el('son').hidden=false;el('son').addEventListener('click',function(){voix=!voix;this.setAttribute('aria-pressed',String(voix));aller(num);});}
+  if(REP.length){el('son').hidden=false;el('son').setAttribute('aria-pressed',String(voix));el('son').addEventListener('click',function(){voix=!voix;this.setAttribute('aria-pressed',String(voix));aller(num);});}
   document.addEventListener('keydown',function(e){if(num<0||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
     if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();pause();return;}
     if(e.key==='ArrowRight'&&e.target!==rideau)el('suiv').click();else if(e.key==='ArrowLeft'&&e.target!==rideau)el('prec').click();else if(e.key==='Escape')quitter();});

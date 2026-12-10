@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Saint-Leu-d'Esserent vu du ciel, 1956 · 1968 · 1981</title>
-<meta name="description" content="Trois mosaïques de photographies aériennes de l'IGN (1956, 1968, 1981) superposées aux vues actuelles de Saint-Leu-d'Esserent, avec une visite guidée.">
+<title>Saint-Leu-d'Esserent vu du ciel, 1956 · 1968 · 1981 · 1993</title>
+<meta name="description" content="Quatre mosaïques de photographies aériennes de l'IGN (1956, 1968, 1981, 1993) superposées aux vues actuelles de Saint-Leu-d'Esserent, avec une visite guidée.">
 <style>
 /* La carte occupe tout l'écran ; un cartouche façon marge de cliché IGN en haut à gauche ; la notice de visite en bas. */
 :root{
@@ -106,7 +106,15 @@ body.visite #cartouche{display:none}
 @media (max-width:640px){
   #cartouche h1{font-size:20px}
   body.visite #cartouche{display:none}
-  #notice{bottom:8px;padding:8px 10px 10px}#n-texte{font-size:14px;min-height:5.6em}#notice h2{font-size:18px}
+  /* visite sur téléphone : notice au plus court, et seulement la phrase que la voix est en train de dire */
+  #notice{bottom:6px;width:calc(100% - 12px);padding:6px 9px 8px;border-top-width:3px}
+  #n-etape{font-size:10px;margin:0 28px 0 0}#notice h2{font-size:15px;margin:0 28px 3px 0}
+  #n-texte{font-size:13.5px;line-height:1.35;min-height:0}
+  #n-texte.voix span{display:none;opacity:1}#n-texte.voix span.ici{display:inline}
+  #n-lien{display:none}
+  #lecteur{margin-top:5px;gap:6px}#lecteur button{width:30px;height:26px}#temps{font-size:11px}
+  #notice .actions{margin-top:5px;gap:4px;flex-wrap:nowrap}#notice button{font-size:12px;padding:6px 7px}#suiv{padding:6px 9px!important}
+  #quitter{top:4px;right:4px;width:24px;height:24px}
 }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -117,7 +125,7 @@ body.visite #cartouche{display:none}
 <section id="cartouche" aria-label="Légende et réglages">
   <button id="plier" type="button" title="Replier le cartouche" aria-expanded="true">–</button>
   <h1>Saint-Leu-d'Esserent vu du ciel</h1>
-  <p id="chapo">Trois survols à basse altitude de l'IGN, en 1956, 1968 et 1981, assemblés en cartes que l'on peut superposer aux vues d'aujourd'hui.</p>
+  <p id="chapo">Quatre survols à basse altitude de l'IGN, en 1956, 1968, 1981 et 1993, assemblés en cartes que l'on peut superposer aux vues d'aujourd'hui.</p>
   <button id="visiter" type="button">▶ Visite guidée en <span id="nb-etapes">…</span> étapes</button>
   <div class="bloc">
     <span class="lbl">À gauche du rideau</span>
@@ -161,8 +169,7 @@ body.visite #cartouche{display:none}
   <div id="lecteur"><button id="pause" type="button" title="Mettre en pause" aria-label="Mettre en pause">❚❚</button><input id="curseur" type="range" min="0" max="1000" value="0" aria-label="Position dans l'étape"><span id="temps">0:00</span></div>
   <div class="actions">
     <button id="bascule" type="button"></button>
-    <button id="son" type="button" aria-pressed="true" title="Activer ou couper la voix" hidden>Voix</button>
-    <button id="auto" type="button" aria-pressed="false" title="Enchaîner les étapes toutes seules">Lecture</button>
+    <button id="son" type="button" aria-pressed="false" title="Couper le son" aria-label="Couper le son" hidden>🔊</button>
     <button id="prec" type="button" title="Étape précédente" aria-label="Étape précédente">←</button>
     <button id="suiv" type="button" title="Étape suivante">Suite →</button>
   </div>
@@ -254,7 +261,7 @@ body.visite #cartouche{display:none}
 
   // ---- Visite guidée ----
   // Chaque étape : t (titre), x,y,z (cadrage), a (image d'avant), b (image d'après), txt (paragraphes), zone ([x,y,rayon,nom]), lien
-  var V=window.VISITE||[],REP=window.REPERES||[],num=-1,montre='a',zones=L.layerGroup().addTo(map),audio=null,voix=(window.REPERES||[]).length>0,auto=false;
+  var V=window.VISITE||[],REP=window.REPERES||[],num=-1,montre='a',zones=L.layerGroup().addTo(map),audio=null,voix=(window.REPERES||[]).length>0,muet=false,auto=true; // les étapes s'enchaînent seules, comme une vidéo
   el('nb-etapes').textContent=V.length;
   V.forEach(function(e,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=e.t;b.addEventListener('click',function(){aller(i);});li.appendChild(b);el('liste').appendChild(li);});
   function cadrer(e,anim){
@@ -293,7 +300,7 @@ body.visite #cartouche{display:none}
     montrer('a');cadrer(e);
     history.replaceState(null,'','#etape-'+(i+1));
     H.t=0;H.d=duree(i);H.pause=false;H.fini=false;H.manuel=false;H.dernier=Date.now();
-    if(voix&&REP[i]){audio=new Audio('audio/etape-'+String(i+1).padStart(2,'0')+'.mp3');
+    if(voix&&REP[i]){audio=new Audio('audio/etape-'+String(i+1).padStart(2,'0')+'.mp3');audio.muted=muet;
       audio.play().catch(function(){H.pause=true;dessiner();});}
     boucle=setInterval(tic,100);dessiner();
   }
@@ -303,7 +310,7 @@ body.visite #cartouche{display:none}
     if(audio&&!H.fini){if(audio.ended)H.t=H.d;else if(!H.glisse)H.t=audio.currentTime;}
     else if(!H.pause&&!H.fini&&!H.glisse)H.t=Math.min(H.d,H.t+dt);
     if(H.t>=H.d&&!H.fini){H.fini=true;
-      if(auto){if(num<V.length-1){aller(num+1);return;}auto=false;el('auto').setAttribute('aria-pressed','false');}}
+      if(auto){if(num<V.length-1){aller(num+1);return;}}}
     dessiner();
   }
   function dessiner(){
@@ -322,7 +329,7 @@ body.visite #cartouche{display:none}
   function pause(){
     if(H.fini){H.pause=false;placer(0);if(audio)audio.play().catch(function(){});return;}
     H.pause=!H.pause;if(audio){if(H.pause)audio.pause();else audio.play().catch(function(){H.pause=true;});}dessiner();}
-  function quitter(){arreter();auto=false;el('auto').setAttribute('aria-pressed','false');num=-1;document.body.classList.remove('visite');el('notice').hidden=true;el('epoque').hidden=true;zones.clearLayers();
+  function quitter(){arreter();num=-1;document.body.classList.remove('visite');el('notice').hidden=true;el('epoque').hidden=true;zones.clearLayers();
     etat.mode='rideau';idA=idB=null;if(cA)map.removeLayer(cA);if(cB)map.removeLayer(cB);cA=cB=null;appliquer();history.replaceState(null,'',location.pathname);}
   el('visiter').addEventListener('click',function(){aller(0);});
   el('suiv').addEventListener('click',function(){if(num===V.length-1)quitter();else aller(num+1);});
@@ -333,8 +340,7 @@ body.visite #cartouche{display:none}
   el('curseur').addEventListener('pointerdown',function(){H.glisse=true;});
   el('curseur').addEventListener('input',function(){H.glisse=true;H.t=this.value/1000*H.d;el('temps').textContent=mmss(H.t)+' / '+mmss(H.d);});
   el('curseur').addEventListener('change',function(){H.glisse=false;placer(this.value/1000*H.d);});
-  el('auto').addEventListener('click',function(){auto=!auto;this.setAttribute('aria-pressed',String(auto));if(auto&&H.fini){if(num<V.length-1)aller(num+1);else aller(num);}});
-  if(REP.length){el('son').hidden=false;el('son').setAttribute('aria-pressed',String(voix));el('son').addEventListener('click',function(){voix=!voix;this.setAttribute('aria-pressed',String(voix));aller(num);});}
+  if(REP.length){el('son').hidden=false;el('son').addEventListener('click',function(){muet=!muet;if(audio)audio.muted=muet;this.setAttribute('aria-pressed',String(muet));this.textContent=muet?'🔇':'🔊';var t=muet?'Rétablir le son':'Couper le son';this.title=t;this.setAttribute('aria-label',t);});}
   document.addEventListener('keydown',function(e){if(num<0||e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
     if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();pause();return;}
     if(e.key==='ArrowRight'&&e.target!==rideau)el('suiv').click();else if(e.key==='ArrowLeft'&&e.target!==rideau)el('prec').click();else if(e.key==='Escape')quitter();});

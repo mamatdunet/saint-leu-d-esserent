@@ -1,4 +1,4 @@
-# Saint-Leu-d'Esserent vu du ciel : 1956, 1968, 1981
+# Saint-Leu-d'Esserent vu du ciel : 1956, 1968, 1981, 1993
 
 Trois survols à basse altitude de l'IGN au-dessus de Saint-Leu-d'Esserent (Oise, 60340), assemblés chacun en une seule image et superposés entre eux et aux vues d'aujourd'hui.
 
@@ -9,6 +9,7 @@ Trois survols à basse altitude de l'IGN au-dessus de Saint-Leu-d'Esserent (Oise
 | 1956 | 1956 CDP 1066, 11 février 1956, 1/5000 | 71 | 12,5 cm par pixel | 84 % |
 | 1968 | 1968 CDP 5563, 1/8000 | 32 | 25 cm par pixel | 67 % |
 | 1981 | N81000371, une bande le long de l'Oise | 17 | 12,5 cm par pixel | 20 % |
+| 1993 | 1993 FR 4989 et FR 4988 P, pendant une crue de l'Oise | 30 | 25 cm par pixel | 67 % |
 
 La page propose :
 
@@ -32,7 +33,7 @@ Ce projet reprend la démarche de [La Ferrière vue du ciel](https://github.com/
 | `commune.js` | la limite de la commune (IGN, ADMIN EXPRESS) |
 | `visite.js` | les étapes de la visite guidée |
 | `audio/` | la voix off, une piste par étape, fabriquée avec ElevenLabs par `fabrication/voix.py` |
-| `tiles/1956`, `tiles/1968`, `tiles/1981` | les tuiles des trois mosaïques (490 Mo en tout) |
+| `tiles/1956`, `tiles/1968`, `tiles/1981`, `tiles/1993` | les tuiles des quatre mosaïques (575 Mo en tout) |
 | `fabrication/` | les programmes Python qui ont produit les mosaïques |
 | `docs/` | les illustrations de DEMARCHE.md |
 

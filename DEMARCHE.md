@@ -94,6 +94,16 @@ La **voix off** est une voix de synthèse (ElevenLabs, voix française « Guilla
 
 ![Le pont en 1956, 1968 et 1981](docs/pont-1956-1968-1981.jpg)
 
+## La mosaïque de 1993, ajoutée ensuite
+
+Matthieu a demandé une époque plus récente, si possible dans les années 1990. Entre 1985 et 2011, la seule prise de vue à basse altitude qui couvre une bonne part de la commune est un double vol au 1/10 000 (missions 1993 FR 4989 et FR 4988 P, 30 clichés, même caméra de 88 mm de focale). Les autres missions de la période volent deux à trois fois plus haut.
+
+- **La date.** Le service de données indique le 31 décembre 1993, ce qui ressemble à une date par défaut : les identifiants des missions commencent par 94. L'Oise est en crue sur les clichés, ce qui correspond à la crue de l'hiver 1993-1994. Je n'ai pas trouvé le jour exact.
+- **Des clichés très sombres.** Mon premier avis, sur un seul cliché, était qu'ils étaient médiocres. En regardant une zone bâtie, le détail est bien là (on distingue les voitures) ; il faut seulement éclaircir. Le rendu applique une courbe qui relève les tons sombres.
+- **Ce qui a raté.** La détection du cadre échouait sur des images aussi sombres : j'ai dû la refaire avec un seuil relatif et la taille connue du cadre. La recherche des points de liaison a ensuite saturé la mémoire et fait redémarrer la machine deux fois, avant que je réduise le nombre de calculs simultanés. L'accrochage au terrain par le brouillon ne donnait rien de fiable (objectif grand-angle, relief) : j'ai repris la méthode cliché par cliché de 1981.
+- **Le résultat.** Les clichés tiennent très bien entre eux (0,6 px d'écart médian). Le calage sur l'orthophoto actuelle est moins bon que pour les autres époques : **3 m d’écart médian**, 8 m par endroits. Une passe de calage plus serrée a été lancée et perdue dans un redémarrage de la machine ; elle n'a pas été refaite. Avec un grand-angle à 900 m du sol, les bâtiments penchent aussi davantage que sur les autres mosaïques.
+- La visite guidée ne passe pas encore par 1993.
+
 ## Ce qu'il faut savoir avant de s'en servir
 
 - **Ce ne sont pas des documents de géomètre.** J'ai mesuré l'écart entre chaque mosaïque et l'orthophoto actuelle en corrélant des carrés de 300 m de côté. L'écart médian est de 2,5 m pour 1956, 1,8 m pour 1968 et moins de 1 m pour 1981. Une partie de ces chiffres vient de la mesure elle-même, puisque le paysage a changé ; mais par endroits le décalage réel atteint 4 à 5 m, surtout en 1956 et loin du bourg. Au rideau, une route peut donc « sauter » de quelques mètres d'une date à l'autre.

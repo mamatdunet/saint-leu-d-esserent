@@ -8,7 +8,7 @@ NZ=int(os.environ.get("NZ","6")); RES=0.125*2**(6-NZ); TS=2048; X0,Y1=650000.0,6
 COM=shape(json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'commune.json')))['features'][0]['geometry']).buffer(BUF)
 CNT=B.get('cnt'); USE=[i for i in range(NC) if CNT is None or CNT[i]>=int(os.environ.get('MINGCP','8'))]
 ROT=[cv2.Rodrigues(c[:3])[0] for c in CAMS]; FOOT=[footprint(c) for c in CAMS]
-MK=CFG.get('mark',0); TLO,THI=[float(v) for v in os.environ.get('TON','0,255').split(',')]
+MK=CFG.get('mark',0); TLO,THI=[float(v) for v in os.environ.get('TON','0,255').split(',')]; GAM=float(os.environ.get('GAMMA','1'))
 def maps(i,bx,by):
     step=8; g=TS//step+2
     GX,GY=np.meshgrid(X0+(bx+np.arange(g)*step+0.5)*RES,Y1-(by+np.arange(g)*step+0.5)*RES); Z=demz(GX.ravel(),GY.ravel())
@@ -50,7 +50,7 @@ def render(bx,by,band=24.0):
             cv2.fillPoly(pm,[np.round(np.c_[(np.array(gm.exterior.coords)[:,0]-bb[0])/RES,(bb[3]-np.array(gm.exterior.coords)[:,1])/RES]).astype(np.int32)],255)
         cov&=pm>0
     if not cov.any(): return None,None
-    out=np.zeros((TS,TS),np.uint8); out[cov]=np.clip((acc[cov]/ws[cov]-TLO)*255.0/(THI-TLO)+0.5,1,255).astype(np.uint8)
+    out=np.zeros((TS,TS),np.uint8); out[cov]=np.clip(255.0*np.clip((acc[cov]/ws[cov]-TLO)/(THI-TLO),0,1)**GAM+0.5,1,255).astype(np.uint8)   # GAM<1 eclaircit les cliches sous-exposes
     return out,cov
 IDXT={}
 def save(z,x,y,img,cov):

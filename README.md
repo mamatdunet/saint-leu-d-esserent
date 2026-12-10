@@ -14,7 +14,7 @@ La page propose :
 
 - un **rideau** à déplacer entre deux images, au choix parmi les trois mosaïques, l'orthophoto actuelle, le plan IGN et l'orthophoto des années 1950 de l'IGN ;
 - un mode **transparence** et un mode **une seule image** ;
-- une **visite guidée en 15 étapes** : l'abbatiale en chantier, le centre à reconstruire, l'Oise prise par les glaces, la sucrerie, la gravière devenue base de loisirs, la cité de la centrale, les cratères au-dessus des carrières, la centrale électrique, le triage…
+- une **visite guidée en 15 étapes**, avec une voix off que l'on active par le bouton « Voix » : l'abbatiale en chantier, le centre à reconstruire, l'Oise prise par les glaces, la sucrerie, la gravière devenue base de loisirs, la cité de la centrale, les cratères au-dessus des carrières, la centrale électrique, le triage…
 
 ![Les cratères au-dessus des carrières, en 1956 et aujourd'hui](docs/crateres-1956-aujourdhui.jpg)
 
@@ -31,6 +31,7 @@ Ce projet reprend la démarche de [La Ferrière vue du ciel](https://github.com/
 | `couches.js` | la liste des mosaïques et de leurs tuiles |
 | `commune.js` | la limite de la commune (IGN, ADMIN EXPRESS) |
 | `visite.js` | les étapes de la visite guidée |
+| `audio/` | la voix off, une piste par étape, fabriquée avec ElevenLabs par `fabrication/voix.py` |
 | `tiles/1956`, `tiles/1968`, `tiles/1981` | les tuiles des trois mosaïques (490 Mo en tout) |
 | `fabrication/` | les programmes Python qui ont produit les mosaïques |
 | `docs/` | les illustrations de DEMARCHE.md |

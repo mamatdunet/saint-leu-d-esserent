@@ -90,6 +90,8 @@ La page est un seul fichier HTML qui s'appuie sur Leaflet. Les fonds actuels (or
 
 Les étapes de la visite ont été choisies en regardant chaque lieu aux quatre dates, puis en confrontant ce qu'on y voit à des documents publics. Le détail est dans [SOURCES.md](SOURCES.md).
 
+La **voix off** est une voix de synthèse (ElevenLabs, voix française « Guillaume »), fabriquée par `fabrication/voix.py` à partir des textes de `visite.js` : une piste par étape, 7 minutes au total. Je ne peux pas écouter le résultat : la prononciation des noms de lieux et des nombres n'a donc pas été contrôlée.
+
 ![Le pont en 1956, 1968 et 1981](docs/pont-1956-1968-1981.jpg)
 
 ## Ce qu'il faut savoir avant de s'en servir
@@ -127,6 +129,7 @@ Tout est dans `fabrication/`. Chaque programme lit la mission à traiter dans la
 | `st3.py` | calage fin sur une ou plusieurs références |
 | `radio.py` | corrections de luminosité |
 | `render.py` | redressement, fusion et découpage en tuiles |
+| `voix.py` | voix off de la visite |
 | `mkref.py` | transformation d'une mosaïque en référence, mesure des écarts entre deux images |
 | `exploration/` (autres) | essais abandonnés, conservés pour mémoire |
 

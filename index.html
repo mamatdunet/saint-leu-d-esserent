@@ -249,7 +249,7 @@ body.visite #cartouche{display:none}
       var s=map.getSize(),x=Math.round(s.x*etat.pos),a=map.containerPointToLayerPoint([x,0]),b=map.containerPointToLayerPoint([s.x,s.y]);
       paneB.style.clipPath='polygon('+a.x+'px '+a.y+'px,'+b.x+'px '+a.y+'px,'+b.x+'px '+b.y+'px,'+a.x+'px '+b.y+'px)';
       paneB.style.opacity=1;rideau.style.left=(etat.pos*100)+'%';rideau.setAttribute('aria-valuenow',Math.round(etat.pos*100));
-    }else{paneB.style.clipPath='';paneB.style.opacity=etat.mode==='fondu'?etat.op:1;}
+    }else{paneB.style.clipPath='';paneB.style.opacity=num>=0?(surB?1:0):(etat.mode==='fondu'?etat.op:1);} // en visite, c'est le récit qui décide
   }
   map.on('move zoom resize zoomend moveend',decouper);
   var glisse=false;
@@ -268,7 +268,7 @@ body.visite #cartouche{display:none}
 
   // ---- Visite guidée ----
   // Chaque étape : t (titre), x,y,z (cadrage), a (image d'avant), b (image d'après), txt (paragraphes), zone ([x,y,rayon,nom]), lien
-  var V=window.VISITE||[],REP=window.REPERES||[],num=-1,montre='a',zones=L.layerGroup().addTo(map),audio=null,voix=(window.REPERES||[]).length>0,muet=false,auto=true; // les étapes s'enchaînent seules, comme une vidéo
+  var V=window.VISITE||[],REP=window.REPERES||[],num=-1,zones=L.layerGroup().addTo(map),audio=null,voix=(window.REPERES||[]).length>0,muet=false,auto=true; // les étapes s'enchaînent seules, comme une vidéo
   el('nb-etapes').textContent=V.length;
   V.forEach(function(e,i){var li=document.createElement('li'),b=document.createElement('button');b.type='button';b.textContent=e.t;b.addEventListener('click',function(){aller(i);});li.appendChild(b);el('liste').appendChild(li);});
   function cadrer(e,anim){
@@ -285,10 +285,21 @@ body.visite #cartouche{display:none}
     var p=map.project(c,z).add([0,(bas-haut)/2]);
     map.flyTo(map.unproject(p,z),z,{animate:anim!==false,duration:1.6});
   }
-  function montrer(quoi){ // 'a' : image d'avant seule ; 'b' : image d'après par-dessus
-    montre=quoi;var e=V[num];paneB.style.opacity=quoi==='b'?1:0;
-    el('epoque').textContent=court(quoi==='b'?e.b:e.a);
-    el('bascule').textContent='Voir '+(quoi==='b'?court(e.a):court(e.b)).toLowerCase().replace(/^a/,'a');
+  // L'image suit le récit : chaque phrase a la sienne (img dans visite.js). Deux calques se relaient en fondu.
+  var vu=null,surB=false,SEQ=[];
+  function poser(id,dessus){ // met l'image id dans le calque du dessus ou du dessous ; rend ce calque
+    if(dessus){if(idB!==id){if(cB)map.removeLayer(cB);cB=couche(id,'apres').addTo(map);idB=id;return cB;}}
+    else if(idA!==id){if(cA)map.removeLayer(cA);cA=couche(id,'avant').addTo(map);idA=id;return cA;}
+    return null;
+  }
+  function suivante(){var u=SEQ.filter(function(x,k){return SEQ.indexOf(x)===k;});return u.length<2?null:u[(u.indexOf(vu)+1)%u.length];}
+  function voir(id){
+    if(id===vu)return;vu=id;var versB=!surB,c=poser(id,versB),fait=false;
+    function fondu(){if(fait||vu!==id)return;fait=true;surB=versB;paneB.style.opacity=versB?1:0;
+      // une fois le fondu fini, on charge à l'avance l'image suivante dans le calque caché
+      setTimeout(function(){if(vu!==id)return;var k=SEQ.indexOf(id),n=null;for(var q=k+1;q<SEQ.length;q++)if(SEQ[q]!==id){n=SEQ[q];break;}if(n)poser(n,!surB);},1900);}
+    if(c){c.once('load',fondu);setTimeout(fondu,1500);}else fondu();
+    el('epoque').textContent=court(id);var n=suivante();el('bascule').hidden=!n;if(n)el('bascule').textContent='Voir '+court(n).toLowerCase();
   }
   // Horloge de l'étape : elle suit la voix quand elle est active, sinon un minuteur ; pause et curseur agissent sur elle
   function ico(d,trait){return '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" '+(trait?'fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"':'fill="currentColor"')+'>'+d+'</svg>';}
@@ -300,16 +311,13 @@ body.visite #cartouche{display:none}
   var H={t:0,d:1,pause:false,fini:false,manuel:false,glisse:false,dernier:0},boucle=null;
   function duree(i){return (voix&&REP[i])?REP[i].d+0.8:Math.max(14,V[i].txt.join(' ').length/14);}
   function mmss(t){t=Math.max(0,Math.round(t));return Math.floor(t/60)+':'+String(t%60).padStart(2,'0');}
-  function phase(t,e){ // image d'avant d'abord, puis fondus en aller-retour
-    if(t<4.2)return 'a';var k=Math.floor((t-4.2)/5.2)+1;if(!auto)k=Math.min(k,e.bat||3);return k%2?'b':'a';}
   function aller(i){
     if(i<0||i>=V.length)return;
     arreter();num=i;var e=V[i];
     document.body.classList.add('visite');el('notice').hidden=false;el('epoque').hidden=false;rideau.hidden=true;
     etat.a=e.a;etat.b=e.b;etat.mode='fondu';
-    if(idA!==e.a){if(cA)map.removeLayer(cA);cA=couche(e.a,'avant').addTo(map);idA=e.a;}
-    if(idB!==e.b){if(cB)map.removeLayer(cB);cB=couche(e.b,'apres').addTo(map);idB=e.b;}
-    paneB.style.clipPath='';
+    SEQ=e.img||e.txt.map(function(p,k){return k<e.txt.length/2?e.a:e.b;});
+    paneB.style.clipPath='';if(!cB&&!cA){paneB.style.opacity=0;surB=true;}vu=null;voir(SEQ[0]); // fondu depuis l'image de l'étape précédente
     el('n-etape').textContent='Étape '+(i+1)+' sur '+V.length;el('n-titre').textContent=e.t;
     var tx=el('n-texte');tx.textContent='';e.txt.forEach(function(p,k){var sp=document.createElement('span');sp.textContent=p+' ';tx.appendChild(sp);});
     var l=el('n-lien');l.hidden=!e.lien;if(e.lien){l.firstChild.href=e.lien[1];l.firstChild.textContent=e.lien[0];}
@@ -318,7 +326,7 @@ body.visite #cartouche{display:none}
     zones.clearLayers();
     (e.zone||[]).forEach(function(zn){var c=L.circle([zn[1],zn[0]],{radius:zn[2],color:'#ffd23f',weight:2.5,fill:false,interactive:false}).addTo(zones);
       if(zn[3])c.bindTooltip(zn[3],{permanent:true,direction:'top',offset:[0,-4]});});
-    montrer('a');cadrer(e);
+    cadrer(e);
     history.replaceState(null,'','#etape-'+(i+1));
     H.t=0;H.d=duree(i);H.pause=false;H.fini=false;H.manuel=false;H.dernier=Date.now();
     if(voix&&REP[i]){ // un seul lecteur pour toute la visite : débloqué par le premier clic, il peut ensuite enchaîner sans geste (iPhone)
@@ -341,10 +349,11 @@ body.visite #cartouche{display:none}
     if(!H.glisse)el('curseur').value=Math.round(1000*H.t/H.d);
     el('temps').textContent=mmss(H.t)+' / '+mmss(H.d);
     var arret=H.pause||H.fini;var ip=arret?'lire':'pause';if(el('pause').dataset.i!==ip){el('pause').dataset.i=ip;el('pause').innerHTML=ICO[ip];}el('pause').setAttribute('aria-label',arret?'Reprendre':'Mettre en pause');el('pause').title=arret?'Reprendre':'Mettre en pause';
-    if(!H.manuel){var q=phase(H.t,e);if(q!==montre)montrer(q);}
-    // phrase en cours, quand la voix est active
+    // phrase en cours : donnée par la voix, sinon par un découpage régulier de la durée
     var sp=el('n-texte').children,r=voix&&REP[num]?REP[num].t:null,ici=-1;
     if(r)for(var k=0;k<r.length;k++)if(H.t>=r[k])ici=k;
+    var ph=r?Math.max(0,ici):Math.min(SEQ.length-1,Math.floor(H.t/H.d*SEQ.length));
+    if(!H.manuel&&SEQ[ph])voir(SEQ[ph]);
     el('n-texte').classList.toggle('voix',!!r);
     for(var j=0;j<sp.length;j++)sp[j].classList.toggle('ici',j===ici);
   }
@@ -358,7 +367,7 @@ body.visite #cartouche{display:none}
   el('suiv').addEventListener('click',function(){if(num===V.length-1)quitter();else aller(num+1);});
   el('prec').addEventListener('click',function(){aller(num-1);});
   el('quitter').addEventListener('click',quitter);
-  el('bascule').addEventListener('click',function(){H.manuel=true;montrer(montre==='a'?'b':'a');});
+  el('bascule').addEventListener('click',function(){var n=suivante();if(n){H.manuel=true;voir(n);}});
   el('pause').addEventListener('click',pause);
   el('curseur').addEventListener('pointerdown',function(){H.glisse=true;});
   el('curseur').addEventListener('input',function(){H.glisse=true;H.t=this.value/1000*H.d;el('temps').textContent=mmss(H.t)+' / '+mmss(H.d);});

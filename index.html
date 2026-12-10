@@ -110,7 +110,10 @@ body.visite #cartouche{display:none}
   #notice{bottom:6px;width:calc(100% - 12px);padding:6px 9px 8px;border-top-width:3px}
   #n-etape{font-size:10px;margin:0 28px 0 0}#notice h2{font-size:15px;margin:0 28px 3px 0}
   #n-texte{font-size:13.5px;line-height:1.35;min-height:0}
-  #n-texte.voix span{display:none;opacity:1}#n-texte.voix span.ici{display:inline}
+  /* la phrase dite par la voix s'affiche au-dessus du bloc, comme un sous-titre de film */
+  #n-texte.voix{position:absolute;left:0;right:0;bottom:100%;margin:0 0 9px;padding:0 4px;text-align:center;font-size:15px;line-height:1.55;font-weight:500;color:#fff;pointer-events:none}
+  #n-texte.voix span{display:none;opacity:1}
+  #n-texte.voix span.ici{display:inline;background:rgba(10,12,15,.78);padding:2px 7px;border-radius:2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
   #n-lien{display:none}
   #lecteur{margin-top:5px;gap:6px}#lecteur button{width:30px;height:26px}#temps{font-size:11px}
   #notice .actions{margin-top:5px;gap:4px;flex-wrap:nowrap}#notice button{font-size:12px;padding:6px 7px}#suiv{padding:6px 9px!important}
@@ -317,7 +320,7 @@ body.visite #cartouche{display:none}
     var e=V[num];if(!e)return;
     if(!H.glisse)el('curseur').value=Math.round(1000*H.t/H.d);
     el('temps').textContent=mmss(H.t)+' / '+mmss(H.d);
-    var arret=H.pause||H.fini;el('pause').textContent=arret?'▶':'❚❚';el('pause').setAttribute('aria-label',arret?'Reprendre':'Mettre en pause');el('pause').title=arret?'Reprendre':'Mettre en pause';
+    var arret=H.pause||H.fini;el('pause').textContent=arret?'▶\uFE0E':'❚❚';el('pause').setAttribute('aria-label',arret?'Reprendre':'Mettre en pause');el('pause').title=arret?'Reprendre':'Mettre en pause';
     if(!H.manuel){var q=phase(H.t,e);if(q!==montre)montrer(q);}
     // phrase en cours, quand la voix est active
     var sp=el('n-texte').children,r=voix&&REP[num]?REP[num].t:null,ici=-1;
